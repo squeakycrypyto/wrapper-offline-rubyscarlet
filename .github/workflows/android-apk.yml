@@ -38,13 +38,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/ruffle
-          API="https://api.github.com/repos/ruffle-rs/ruffle/releases?per_page=10"
-          URL="$(curl -fsSL "$API" | jq -r '[.[] | .assets[]? | select(.name | test("web-selfhosted.*\\.zip$")) | .browser_download_url][0] // empty')"
-          if [ -z "$URL" ]; then
-            echo "Could not find a Ruffle web-selfhosted ZIP in recent releases."
-            exit 1
-          fi
-          curl -fL "$URL" -o /tmp/ruffle-web.zip
+          URL="https://sourceforge.net/projects/ruffle.mirror/files/v0.8.0/ruffle-0.8.0-web-selfhosted.zip/download"
+          curl -fL --retry 3 "$URL" -o /tmp/ruffle-web.zip
           mkdir -p /tmp/ruffle-web
           unzip -q /tmp/ruffle-web.zip -d /tmp/ruffle-web
           JS="$(find /tmp/ruffle-web -type f -name ruffle.js -print -quit)"
