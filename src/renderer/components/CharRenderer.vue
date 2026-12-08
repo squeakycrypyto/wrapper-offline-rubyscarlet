@@ -30,7 +30,7 @@ initCR(cr);
 <template>
 	<object
 		id="cr_object"
-		:src="swfUrl"
+		:data="swfUrl"
 		type="application/x-shockwave-flash"
 		width="1"
 		height="1"
