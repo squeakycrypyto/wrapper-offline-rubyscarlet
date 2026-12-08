@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 	<meta name="theme-color" content="#17131f">
 	<title>Wrapper Offline</title>
 	<style>
@@ -15,7 +15,7 @@
 	<script>
 		document.addEventListener("deviceready", function () {
 			var detail = document.getElementById("detail");
-			if (!window.nodejs) { detail.textContent = "The Android Node runtime did not load."; return; }
+			if (!window.nodejs) { detail.textContent = "Android Node runtime did not load. Check that the Node.js Mobile plugin is installed."; return; }
 			nodejs.channel.on("message", function (message) {
 				if (message && message.type === "READY") {
 					window.location.replace("app/index.html");
