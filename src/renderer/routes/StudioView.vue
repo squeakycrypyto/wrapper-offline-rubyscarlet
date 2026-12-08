@@ -5,7 +5,7 @@ import ThemeSelector from "../components/ThemeSelector.vue";
 import { apiServer, staticPaths, staticServer, swfUrlBase, toAttrString, type Params } from "../utils/AppInit";
 
 const route = useRoute();
-const themeId = ref((route.query.themeId as string) || (route.params.movieId ? "MovieLibrary" : ""));
+const themeId = ref((route.query.themeId as string) || (route.params.themeId as string) || (route.params.movieId ? "MovieLibrary" : ""));
 const showSelector = ref(!themeId.value);
 const swfUrl = computed(() => swfUrlBase + "/go_full.swf");
 const params = computed<Params>(() => {
