@@ -48,7 +48,10 @@ let params:Params = {
 	allowScriptAccess: "always",
 	movie: ""
 };
-const showObject = ref(false);\nconst isRecording = ref(false);\nlet recorder:MediaRecorder | undefined;\nlet recordingChunks:BlobPart[] = [];
+const showObject = ref(false);
+const isRecording = ref(false);
+let recorder:MediaRecorder | undefined;
+let recordingChunks:BlobPart[] = [];
 const swfUrl = swfUrlBase + "/player.swf";
 
 /**
@@ -137,7 +140,8 @@ onMounted(() => {
 	}
 });
 onUnmounted(() => {
-	document.removeEventListener("keydown", escPress);\n\tstopDirectExport();
+	document.removeEventListener("keydown", escPress);
+	stopDirectExport();
 	//@ts-ignore
 	delete window.retrievePreviewPlayerData;
 });
@@ -157,7 +161,9 @@ defineExpose({ displayPlayer });
 			</object>
 	
 			<template #foot>
-				<Button v-if="!isRecording" @click="startDirectExport">Export WebM</Button>\n\t\t\t\t<Button v-else primary @click="stopDirectExport">Stop &amp; save video</Button>\n\t\t\t\t<Button @click="exitButton_click">Exit preview</Button>
+				<Button v-if="!isRecording" @click="startDirectExport">Export WebM</Button>
+				<Button v-else primary @click="stopDirectExport">Stop &amp; save video</Button>
+				<Button @click="exitButton_click">Exit preview</Button>
 				<Button primary @click="saveButton_click">Save</Button>
 			</template>
 		</Popup>
