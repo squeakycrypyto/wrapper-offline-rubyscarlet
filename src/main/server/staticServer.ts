@@ -1,7 +1,7 @@
 import AdmZip from "adm-zip";
 import Directories from "../storage/directories";
 import handler from "serve-handler";
-import { IncomingMessage, ServerResponse } from "http";
+import { IncomingMessage, ServerResponse, request as httpRequest } from "http";
 import { join } from "path";
 import { readFileSync } from "fs";
 
@@ -15,9 +15,10 @@ const STATIC_SERVER_HOST = process.env.STATIC_SERVER_HOST as string;
 const STATIC_SERVER_PORT = process.env.STATIC_SERVER_PORT as string;
 const THEME_ZIP_PATTERN = /^\/store\/[\da-zA-Z]+\/([\S]+)\/\1.zip$/;
 const THEME_XML_PATTERN = /^\/store\/[\da-zA-Z]+\/([\S]+)\/theme.xml$/;
+const API_LISTEN_PORT = Number(process.env.API_LISTEN_PORT || "4343");
 
 export const charThumb = (id:number) => `${STATIC_SERVER_HOST}:${STATIC_SERVER_PORT}/thumbnails/${id}.png`;
-const ccCharObject2Xml = (char:CCCharObject, themeId:string) => 
+const ccCharObject2Xml = (char:CCCharObject, themeId:string) =>
 	`<char id="${char.id}" name="${char.name || "Untitled"}" cc_theme_id="${themeId}" thumbnail_url="${charThumb(char.id)}" copyable="Y">
 		<tags>${themeId},_free,_cat:${char.category || "Stock characters"}</tags>
 	</char>`;
@@ -59,9 +60,7 @@ function fixThemeXml(themeId:string, themeXml:Buffer): Buffer {
 
 	const stockChars = readStockCCChars(themeId);
 	const charBlock = Buffer.from(
-		stockChars.map(c => {
-			return ccCharObject2Xml(c, ccThemeId);
-		}).join("")
+		stockChars.map(c => ccCharObject2Xml(c, themeId)).join("")
 	);
 	const endInd = themeXml.indexOf("</theme>");
 	return Buffer.concat([
@@ -73,21 +72,55 @@ function fixThemeXml(themeId:string, themeXml:Buffer): Buffer {
 
 /**
  * returns an array of stock cc char objects
- * @param themeId theme id
+ * @param themeId character theme
  */
 export function readStockCCChars(): Record<string, CCCharObject[]>
 export function readStockCCChars(themeId:string): CCCharObject[]
 export function readStockCCChars(themeId?:string): Record<string, CCCharObject[]> | CCCharObject[] {
 	const filepath = join(Directories.static, "characters/index.json");
-	const contents = readFileSync(filepath, {
-		encoding: "utf-8"
-	});
-	// check if no stock chars for the theme exist before parsing
-	if (themeId && contents.indexOf(themeId) == -1) {
-		return [];
-	}
+	const contents = readFileSync(filepath, { encoding: "utf-8" });
+	if (themeId && contents.indexOf(themeId) == -1) return [];
 	const stockChars = JSON.parse(contents);
 	return themeId ? stockChars[themeId] : stockChars;
+}
+
+function isApiPath(pathname:string) {
+	return /^\/(api|api_v2|goapi)(\/|$)/.test(pathname)
+		|| /^\/(assets|watermarks|thumbnails)(\/|$)/.test(pathname);
+}
+
+/**
+ * Keep Flash content, Ruffle, API calls, thumbnails and static assets on
+ * one local origin. The API listener remains private on 4343; requests to
+ * API paths on the static origin are transparently proxied to it.
+ */
+function proxyApiRequest(req:IncomingMessage, res:ServerResponse) {
+	const headers = { ...req.headers };
+	delete headers.host;
+	delete headers.origin;
+	const upstream = httpRequest({
+		hostname: "127.0.0.1",
+		port: API_LISTEN_PORT,
+		path: req.url,
+		method: req.method,
+		headers
+	}, (upstreamRes) => {
+		for (const [name, value] of Object.entries(upstreamRes.headers)) {
+			if (typeof value !== "undefined") res.setHeader(name, value);
+		}
+		res.setHeader("Access-Control-Allow-Origin", "*");
+		res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
+		res.setHeader("Access-Control-Allow-Headers", "*");
+		res.setHeader("Access-Control-Allow-Private-Network", "true");
+		res.writeHead(upstreamRes.statusCode || 502);
+		upstreamRes.pipe(res);
+	});
+	upstream.on("error", (error) => {
+		console.error("Android local API proxy error:", error);
+		if (!res.headersSent) res.writeHead(502, { "Content-Type": "text/plain" });
+		res.end("Local Wrapper API is unavailable");
+	});
+	req.pipe(upstream);
 }
 
 export default async function staticServer(
@@ -100,20 +133,22 @@ export default async function staticServer(
 	res.setHeader("Access-Control-Allow-Private-Network", "true");
 	res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
 	res.setHeader("Cache-Control", "no-store");
+
 	if (req.method === "OPTIONS") {
 		res.writeHead(204).end();
 		return;
 	}
-	const urlExists = typeof req.url == "string";
-	const themeXmlMatch = urlExists ? (req.url as string).match(THEME_XML_PATTERN) : false;
-	if (themeXmlMatch) {
-		return handleStudioTheme(themeXmlMatch[1], false, res);
+
+	const requestUrl = new URL(req.url || "/", "http://127.0.0.1");
+	if (isApiPath(requestUrl.pathname)) {
+		proxyApiRequest(req, res);
+		return;
 	}
-	const themeZipMatch = urlExists ? (req.url as string).match(THEME_ZIP_PATTERN) : false;
-	if (themeZipMatch) {
-		return handleStudioTheme(themeZipMatch[1], true, res);
-	}
-	await handler(req, res, {
-		public: Directories.static
-	});
+
+	const themeXmlMatch = requestUrl.pathname.match(THEME_XML_PATTERN);
+	if (themeXmlMatch) return handleStudioTheme(themeXmlMatch[1], false, res);
+	const themeZipMatch = requestUrl.pathname.match(THEME_ZIP_PATTERN);
+	if (themeZipMatch) return handleStudioTheme(themeZipMatch[1], true, res);
+
+	await handler(req, res, { public: Directories.static });
 };
