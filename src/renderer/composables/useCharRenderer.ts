@@ -6,20 +6,20 @@ let crReady = false;
 let charRenderer:Readonly<ShallowRef<HTMLObjectElement>>;
 let queue:string[][] = [];
 let callbacks:Record<string, ThumbRenderedCallback> = {};
-
 let chunks:string[] = [];
 
 export function initCR(elem:Readonly<ShallowRef<HTMLObjectElement>>) {
 	charRenderer = elem;
 	//@ts-ignore
 	window.pushThumbChunk = function (bytes:string) {
-		chunks.push[bytes];
-	}
+		chunks.push(bytes);
+	};
 	//@ts-ignore
 	window.pushFinalThumbChunk = function (charId:string, bytes:string) {
 		chunks.push(bytes);
-		callbacks[charId](chunks.join(""));
-		chunks = []
+		const callback = callbacks[charId];
+		if (callback) callback(chunks.join(""));
+		chunks = [];
 		delete callbacks[charId];
 	};
 	//@ts-ignore
@@ -27,16 +27,22 @@ export function initCR(elem:Readonly<ShallowRef<HTMLObjectElement>>) {
 		crReady = true;
 		for (const [charId, themeId] of queue) {
 			//@ts-ignore
-			charRenderer.value.addToQueue(charId, themeId);
+			charRenderer.value?.addToQueue(charId, themeId);
 		}
-		queue = null;
+		queue = [];
 	};
 	onUnmounted(() => {
 		//@ts-ignore
-		delete window.charThumbRendered;
+		delete window.pushThumbChunk;
 		//@ts-ignore
-		delete window.charThumbRendered;
+		delete window.pushFinalThumbChunk;
+		//@ts-ignore
+		delete window.rendererReady;
 		charRenderer = null;
+		crReady = false;
+		queue = [];
+		callbacks = {};
+		chunks = [];
 	});
 };
 
@@ -46,20 +52,16 @@ export function initCR(elem:Readonly<ShallowRef<HTMLObjectElement>>) {
  * @param themeId character theme
  */
 export function renderThumb(charId:string, themeId:string, callback:ThumbRenderedCallback) {
-	if (!charRenderer) {
-		throw new Error("char_renderer not initialized");
-	}
+	if (!charRenderer) throw new Error("char_renderer not initialized");
 	callbacks[charId] = callback;
 	if (crReady) {
 		//@ts-ignore
-		charRenderer.value.addToQueue(charId, themeId);
+		charRenderer.value?.addToQueue(charId, themeId);
 	} else {
 		queue.push([charId, themeId]);
 	}
 };
 
-export default function useCharRenderer() { 
-	return {
-		renderThumb
-	};
+export default function useCharRenderer() {
+	return { renderThumb };
 };
