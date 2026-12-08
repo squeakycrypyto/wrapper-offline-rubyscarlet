@@ -110,7 +110,7 @@ defineExpose({ displayPlayer });
 			<template #small-heading>Editing a video</template>
 			<template #large-heading>Video preview</template>
 	
-			<object v-if="showObject" id="player_object" :src="swfUrl" type="application/x-shockwave-flash" width="640" height="360">
+			<object v-if="showObject" id="player_object" :data="swfUrl" type="application/x-shockwave-flash" width="640" height="360">
 				<param v-for="[name, param] of Object.entries(params)" :name="name" :value="toAttrString(param)"/>
 			</object>
 	
