@@ -285,7 +285,7 @@ defineExpose({
 		</div>
 		<object v-if="showObject"
 			id="cc_object"
-			:src="swfUrl"
+			:data="swfUrl"
 			type="application/x-shockwave-flash"
 			ref="cc-object"
 			@dragover.prevent.stop=""
@@ -294,7 +294,7 @@ defineExpose({
 		</object>
 		<object v-if="showObject"
 			id="cc_object2"
-			:src="swfUrl.replace('cc', 'cc_old')"
+			:data="swfUrl.replace('cc', 'cc_old')"
 			type="application/x-shockwave-flash"
 			width="980"
 			height="600"
