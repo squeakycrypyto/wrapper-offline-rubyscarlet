@@ -11,6 +11,7 @@ on:
       - "src/main/**"
       - "src/renderer/**"
       - "scripts/build-mobile-backend.mjs"
+      - "scripts/test-mobile-backend.mjs"
       - "resources/static/**"
       - "public/**"
       - "package.json"
@@ -69,6 +70,9 @@ jobs:
 
       - name: Install Android backend dependencies
         run: npm install --prefix mobile/www/nodejs-project --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Smoke-test Android backend services
+        run: node scripts/test-mobile-backend.mjs
 
       - name: Set up Java
         uses: actions/setup-java@v4
