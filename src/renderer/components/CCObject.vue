@@ -159,7 +159,12 @@ function getXml(): string {
 /**
  * shows the character creator
  */
-function displayBrowser(themeId:string) {\n\tparams.flashvars.themeId = themeId;\n\tdisplayCreator();\n}\n\nfunction displayCreator() {
+function displayBrowser(themeId:string) {
+	params.flashvars.themeId = themeId;
+	displayCreator();
+}
+
+function displayCreator() {
 	emit("ccEnter");
 	swfUrl = swfUrlBase + "/cc.swf";
 	params.movie = swfUrl;
@@ -249,6 +254,7 @@ onMounted(() => {
 });
 
 defineExpose({
+	displayBrowser,
 	createCharacter,
 	copyCharacter,
 	getXml,
@@ -291,16 +297,6 @@ defineExpose({
 			@dragover.prevent.stop=""
 			@drop.prevent.stop="fileDropped">
 			<param v-for="[name, param] of Object.entries(params)" :name="name" :value="toAttrString(param)"/>
-		</object>
-		<object v-if="showObject"
-			id="cc_object2"
-			:data="swfUrl.replace('cc', 'cc_old')"
-			type="application/x-shockwave-flash"
-			width="980"
-			height="600"
-			@dragover.prevent.stop=""
-			@drop.prevent.stop="fileDropped">
-			<param v-for="[name, param] of Object.entries(Object.assign(params, { movie:(params.movie || '').replace('cc', 'cc_old') }))" :name="name" :value="toAttrString(param)"/>
 		</object>
 	</div>
 </template>
