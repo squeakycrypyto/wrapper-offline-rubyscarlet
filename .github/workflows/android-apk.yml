@@ -52,7 +52,15 @@ jobs:
             echo "Ruffle archive did not contain ruffle.js."
             exit 1
           fi
-          cp "$(dirname "$JS")"/* public/ruffle/
+          RUFFLE_DIR="$(dirname "$JS")"
+          cp "$RUFFLE_DIR"/* public/ruffle/
+          test -s public/ruffle/ruffle.js
+          WASM="$(find public/ruffle -maxdepth 1 -type f -name '*.wasm' -print -quit)"
+          if [ -z "$WASM" ]; then
+            echo "Ruffle WebAssembly runtime is missing from the archive."
+            exit 1
+          fi
+          echo "Bundled Ruffle runtime: $(basename "$WASM")"
 
       - name: Build original Vue renderer
         run: npx vite build
@@ -63,6 +71,8 @@ jobs:
           set -euo pipefail
           mkdir -p mobile/www/app mobile/www/nodejs-project/resources/static
           cp -a dist/renderer/. mobile/www/app/
+          test -s mobile/www/app/ruffle/ruffle.js
+          test -n "$(find mobile/www/app/ruffle -maxdepth 1 -type f -name '*.wasm' -print -quit)"
           cp -a resources/static/. mobile/www/nodejs-project/resources/static/
 
       - name: Build the Android Node backend
