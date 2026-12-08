@@ -21,9 +21,10 @@ group.add(tts);
 group.route("GET", "/api/health", (_req, res) => res.json({ status: "ok", platform: "android" }));
 group.route("OPTIONS", "*", (_req, res) => {
 	res.writeHead(200, {
-		"access-control-allow-headers": "*",
-		"access-control-allow-methods": "GET, POST, OPTIONS",
-		"access-control-allow-origin": "*"
+		"Access-Control-Allow-Headers": "*",
+		"Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
+		"Access-Control-Allow-Origin": "*",
+		"Access-Control-Allow-Private-Network": "true"
 	}).end();
 });
 
