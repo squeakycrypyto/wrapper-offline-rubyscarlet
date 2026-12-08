@@ -12,9 +12,8 @@
 import CCObject from "../components/CCObject.vue";
 import Navbar from "../components/Navbar.vue";
 import { useRoute, useRouter } from "vue-router";
-import { nextTick, onMounted, type Ref, ref, useTemplateRef } from "vue";
+import { nextTick, onMounted, ref, useTemplateRef } from "vue";
 import { useSidebar } from "../composables/useSidebar";
-import useTempStorage from "../composables/useTempStorage";
 import CCThemeSelector from "../components/CCThemeSelector.vue";
 
 type CCObjectType = InstanceType<typeof CCObject>;
@@ -22,7 +21,6 @@ type CCObjectType = InstanceType<typeof CCObject>;
 const ccObject = useTemplateRef<CCObjectType>("cc-object");
 const router = useRouter();
 const sidebar = useSidebar();
-const tempStorage = useTempStorage();
 
 const showDlButton = ref(false);
 const showObject = ref(false);
