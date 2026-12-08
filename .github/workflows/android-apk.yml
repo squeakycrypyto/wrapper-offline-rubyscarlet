@@ -60,9 +60,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p mobile/www
-          cp -a dist/renderer/. mobile/www/
-          mkdir -p mobile/www/nodejs-project/resources/static
+          mkdir -p mobile/www/app mobile/www/nodejs-project/resources/static
+          cp -a dist/renderer/. mobile/www/app/
           cp -a resources/static/. mobile/www/nodejs-project/resources/static/
 
       - name: Build the Android Node backend
