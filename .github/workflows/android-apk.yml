@@ -26,6 +26,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
       - name: Download Ruffle web runtime
         shell: bash
         run: |
@@ -47,8 +52,6 @@ jobs:
           fi
           cp "$(dirname "$JS")"/* android/app/src/main/assets/ruffle/
 
-      - name: Build debug APK
-        uses: gradle/actions/setup-gradle@v4
       - name: Build APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
