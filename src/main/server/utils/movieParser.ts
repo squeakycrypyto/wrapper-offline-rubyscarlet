@@ -13,6 +13,7 @@ import fs from "fs";
 import path from "path";
 import { Readable } from "stream";
 import { XmlDocument } from "xmldoc";
+import Directories from "../../storage/directories.js";
 
 const source = path.join(__dirname, "../resources/static", process.env.CLIENT_URL);
 const store = path.join(__dirname, "../resources/static", process.env.STORE_URL);
