@@ -287,7 +287,7 @@ if (movieId) {
 				@exit-clicked="exitImporter"
 				@status-updated="onImportStatusUpdate"
 				@upload-success="onImporterUploadSuccess"/>
-			<object v-if="showObject" id="studio_object" :src="swfUrl" type="application/x-shockwave-flash" ref="studio-object">
+			<object v-if="showObject" id="studio_object" :data="swfUrl" type="application/x-shockwave-flash" ref="studio-object">
 				<param v-for="[name, param] of Object.entries(params)" :name="name" :value="toAttrString(param)"/>
 			</object>
 		</main>
