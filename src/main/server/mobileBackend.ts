@@ -11,10 +11,11 @@ export async function startMobileBackend() {
 	api.add(resLog);
 	api.add(routes);
 	const staticServer = http.createServer(staticHandler);
+	const apiPort = Number(process.env.API_LISTEN_PORT || process.env.API_SERVER_PORT);
 
 	await Promise.all([
 		new Promise<void>((resolve, reject) => {
-			api.listen(Number(process.env.API_SERVER_PORT), resolve);
+			api.listen(apiPort, resolve);
 			api.on?.("error", reject);
 		}),
 		new Promise<void>((resolve, reject) => {
