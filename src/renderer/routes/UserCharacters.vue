@@ -70,7 +70,7 @@ import { Char } from "../interfaces/Asset";
 import Navbar from "../components/Navbar.vue";
 import { onMounted, reactive, ref, useTemplateRef } from "vue";
 import { apiServer } from "../utils/AppInit";
-import DataList from "../components/DataList.vue/index.js";
+import DataList from "../components/DataList.vue";
 import CharListRow from "../components/list/rows/CharListRow.vue";
 import { DataListRow2, EntryKey, ListFieldColumn, SelectedListSort } from "../interfaces/DataList";
 import { useNavbar } from "../composables/useNavbar";
