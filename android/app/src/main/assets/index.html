@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17131f">
+<title>Wrapper Offline Ruby Scarlet</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17131f;color:#f8f4ff;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:18px}
+main{width:min(900px,100%);height:100%;max-height:560px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(20px,4vw,32px);margin:0;color:#f4d7ff}
+small{color:#b9aabd}
+.panel{flex:1;min-height:0;border:1px solid #594568;border-radius:16px;background:#241c2e;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+button,.pick{border:0;border-radius:10px;background:#b66be0;color:#190e22;font-weight:700;padding:13px 20px;font-size:16px}
+input{max-width:100%}#player{width:100%;height:100%;min-height:0;display:none}
+#status{line-height:1.5;color:#d5c8dc;max-width:650px}
+#file{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Wrapper Offline</h1><small>Ruby Scarlet · Android</small></header>
+<section class="panel" id="welcome">
+<div style="font-size:42px">▶</div>
+<h2 style="margin:0">Flash player</h2>
+<p id="status">The Android shell is installed. The Ruffle web runtime is added by the Android build workflow. Choose a local SWF file to test playback when the runtime is available.</p>
+<label class="pick" for="file">Choose SWF file</label>
+<input id="file" type="file" accept=".swf,application/x-shockwave-flash">
+</section>
+<div id="player"></div>
+</main>
+<script>
+(function(){
+ const status=document.getElementById('status');
+ const fileInput=document.getElementById('file');
+ let player=null;
+ const script=document.createElement('script');
+ script.src='ruffle/ruffle.js';
+ script.onload=()=>{status.textContent='Ruffle loaded. Choose a local SWF file to play.';};
+ script.onerror=()=>{status.textContent='Ruffle runtime is not bundled in this build yet. Run the Android Build workflow in GitHub Actions after committing the Android project.';};
+ document.head.appendChild(script);
+ fileInput.addEventListener('change',async()=>{
+   const file=fileInput.files&&fileInput.files[0];
+   if(!file)return;
+   if(!window.RufflePlayer){status.textContent='Ruffle is not available in this build yet.';return;}
+   try{
+     const data=await file.arrayBuffer();
+     const ruffle=window.RufflePlayer.newest();
+     if(!player){
+       player=ruffle.createPlayer();
+       player.style.width='100%';
+       player.style.height='100%';
+       document.getElementById('player').appendChild(player);
+     }
+     document.getElementById('welcome').style.display='none';
+     document.getElementById('player').style.display='block';
+     await player.load({data});
+   }catch(error){
+     document.getElementById('welcome').style.display='flex';
+     status.textContent='Could not open this SWF: '+error.message;
+   }
+ });
+})();
+</script>
+</body>
+</html>
