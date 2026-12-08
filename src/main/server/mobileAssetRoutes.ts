@@ -21,7 +21,7 @@ group.route("POST", "/api_v2/assets/imported", (req, res) => {
 });
 
 group.route("POST", "/goapi/getUserAssetsXml/", (req, res) => {
-	if (req.body.type !== "char") return res.status(307).setHeader("Location", "/api_v2/assets/imported").end();
+	if (req.body.type !== "char") { res.status(307).setHeader("Location", "/api_v2/assets/imported"); return res.end(); }
 	if (!req.body.themeId) return res.status(400).end("1<error><code>malformed</code><message/></error>");
 	const theme = ({ custom: "family", action: "cc2", animal: "cc2", space: "cc2", vietnam: "cc2" } as Record<string,string>)[req.body.themeId] || req.body.themeId;
 	const filters:Partial<Asset> = { type: "char", theme } as any;
