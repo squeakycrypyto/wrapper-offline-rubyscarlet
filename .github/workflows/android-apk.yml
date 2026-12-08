@@ -5,9 +5,13 @@ on:
   push:
     paths:
       - "android/**"
+      - "mobile/**"
       - ".github/workflows/android-apk.yml"
       - "index.html"
+      - "src/main/**"
       - "src/renderer/**"
+      - "scripts/build-mobile-backend.mjs"
+      - "resources/static/**"
       - "public/**"
       - "package.json"
       - "package-lock.json"
@@ -30,7 +34,7 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Install frontend dependencies
+      - name: Install frontend build dependencies
         run: npm ci --ignore-scripts
 
       - name: Download Ruffle web runtime
@@ -52,18 +56,20 @@ jobs:
       - name: Build original Vue renderer
         run: npx vite build
 
-      - name: Stage renderer and offline assets for Android
+      - name: Stage the full offline application
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p android/app/src/main/assets/web
-          cp -a dist/renderer/. android/app/src/main/assets/web/
-          mkdir -p android/app/src/main/assets/web/animation
-          mkdir -p android/app/src/main/assets/web/store
-          mkdir -p android/app/src/main/assets/web/characters
-          cp -a resources/static/animation/. android/app/src/main/assets/web/animation/
-          cp -a resources/static/store/. android/app/src/main/assets/web/store/
-          cp -a resources/static/characters/. android/app/src/main/assets/web/characters/
+          mkdir -p mobile/www
+          cp -a dist/renderer/. mobile/www/
+          mkdir -p mobile/www/nodejs-project/resources/static
+          cp -a resources/static/. mobile/www/nodejs-project/resources/static/
+
+      - name: Build the Android Node backend
+        run: node scripts/build-mobile-backend.mjs
+
+      - name: Install Android backend dependencies
+        run: npm install --prefix mobile/www/nodejs-project --omit=dev --ignore-scripts --no-audit --no-fund
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -71,23 +77,35 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+      - name: Configure Android NDK
+        shell: bash
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
-      - name: Build APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
+      - name: Install Cordova tooling
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
 
-      - name: Upload APK
+      - name: Add Cordova Android platform
+        working-directory: mobile
+        run: npx cordova platform add android@14.0.1
+
+      - name: Add Node.js Mobile runtime
+        working-directory: mobile
+        run: npx cordova plugin add @red-mobile/nodejs-mobile-cordova@3.4.2
+
+      - name: Build Android APK
+        working-directory: mobile
+        run: npx cordova build android --debug
+
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: wrapper-offline-ruby-scarlet-frontend-preview
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: wrapper-offline-ruby-scarlet-android-backend-test
+          path: mobile/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
