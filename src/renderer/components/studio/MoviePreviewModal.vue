@@ -48,7 +48,7 @@ let params:Params = {
 	allowScriptAccess: "always",
 	movie: ""
 };
-const showObject = ref(false);
+const showObject = ref(false);\nconst isRecording = ref(false);\nlet recorder:MediaRecorder | undefined;\nlet recordingChunks:BlobPart[] = [];
 const swfUrl = swfUrlBase + "/player.swf";
 
 /**
@@ -66,6 +66,48 @@ function displayPlayer(movieXml:string, startFrame:number) {
 function exitButton_click() {
 	showObject.value = false;
 	emit("userClose");
+}
+
+function startDirectExport() {
+	const host = document.getElementById("player_object") as HTMLElement | null;
+	const canvas = host?.shadowRoot?.querySelector("canvas") as HTMLCanvasElement | null
+		|| host?.querySelector("canvas") as HTMLCanvasElement | null;
+	if (!canvas || typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+		alert("Direct video export is not available in this Ruffle runtime. Try updating the app or use the animation project download.");
+		return;
+	}
+	const stream = canvas.captureStream(30);
+	const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+		? "video/webm;codecs=vp9"
+		: "video/webm";
+	recordingChunks = [];
+	try {
+		recorder = new MediaRecorder(stream, { mimeType });
+		recorder.ondataavailable = (event) => {
+			if (event.data.size) recordingChunks.push(event.data);
+		};
+		recorder.onstop = () => {
+			const blob = new Blob(recordingChunks, { type: "video/webm" });
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = "wrapper-animation.webm";
+			link.click();
+			URL.revokeObjectURL(url);
+			stream.getTracks().forEach(track => track.stop());
+			recordingChunks = [];
+			isRecording.value = false;
+		};
+		recorder.start(1000);
+		isRecording.value = true;
+	} catch (error) {
+		stream.getTracks().forEach(track => track.stop());
+		alert("Could not start video export: " + String(error));
+	}
+}
+
+function stopDirectExport() {
+	if (recorder && recorder.state !== "inactive") recorder.stop();
 }
 
 function saveButton_click() {
@@ -95,7 +137,7 @@ onMounted(() => {
 	}
 });
 onUnmounted(() => {
-	document.removeEventListener("keydown", escPress);
+	document.removeEventListener("keydown", escPress);\n\tstopDirectExport();
 	//@ts-ignore
 	delete window.retrievePreviewPlayerData;
 });
@@ -115,7 +157,7 @@ defineExpose({ displayPlayer });
 			</object>
 	
 			<template #foot>
-				<Button @click="exitButton_click">Exit preview</Button>
+				<Button v-if="!isRecording" @click="startDirectExport">Export WebM</Button>\n\t\t\t\t<Button v-else primary @click="stopDirectExport">Stop &amp; save video</Button>\n\t\t\t\t<Button @click="exitButton_click">Exit preview</Button>
 				<Button primary @click="saveButton_click">Save</Button>
 			</template>
 		</Popup>
