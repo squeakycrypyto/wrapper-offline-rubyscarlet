@@ -86,7 +86,7 @@ export function readStockCCChars(themeId?:string): Record<string, CCCharObject[]
 
 function isApiPath(pathname:string) {
 	return /^\/(api|api_v2|goapi)(\/|$)/.test(pathname)
-		|| /^\/(assets|watermarks|thumbnails)(\/|$)/.test(pathname);
+		|| /^\/(assets|watermarks|file)(\/|$)/.test(pathname);
 }
 
 /**
