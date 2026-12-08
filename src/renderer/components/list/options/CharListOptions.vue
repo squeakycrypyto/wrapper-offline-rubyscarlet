@@ -1,6 +1,5 @@
-<style src="../../../css/data_list_options.css"/>
-
 <script setup lang="ts">
+import "../../../css/data_list_options.css";
 import { apiServer } from "../../../utils/AppInit";
 import en_US from "../../../locale/en_US";
 import type { Char } from "../../../interfaces/Asset";
