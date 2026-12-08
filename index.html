@@ -8,10 +8,13 @@
 		window.RufflePlayer = window.RufflePlayer || {};
 		window.RufflePlayer.config = {
 			polyfills: true,
+			publicPath: new URL("./ruffle/", document.baseURI).href,
 			autoplay: "on",
 			unmuteOverlay: "hidden",
 			letterbox: "on",
-			warnOnUnsupportedContent: false
+			allowScriptAccess: true,
+			warnOnUnsupportedContent: false,
+			logLevel: "error"
 		};
 	</script>
 	<script src="./ruffle/ruffle.js"></script>
