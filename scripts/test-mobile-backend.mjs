@@ -45,25 +45,36 @@ async function waitFor(url, expectedStatus = 200) {
 }
 
 try {
-	const health = await waitFor("http://127.0.0.1:4343/api/health");
+	const health = await waitFor("http://127.0.0.1:4664/api/health");
 	const healthJson = await health.json();
-	if (healthJson.status !== "ok") throw new Error("API health check failed");
+	if (healthJson.status !== "ok") throw new Error("Proxied API health check failed");
 
-	const themesResponse = await waitFor("http://127.0.0.1:4343/api/theme/list");
+	const themesResponse = await waitFor("http://127.0.0.1:4664/api/theme/list");
 	const themes = await themesResponse.json();
-	if (!Array.isArray(themes) || themes.length === 0) throw new Error("Theme library did not load");
+	if (!Array.isArray(themes) || themes.length === 0) throw new Error("Theme library did not load through the shared origin");
 
-	const moviesResponse = await waitFor("http://127.0.0.1:4343/api/movie/list");
+	const moviesResponse = await waitFor("http://127.0.0.1:4664/api/movie/list");
 	const movies = await moviesResponse.json();
 	if (!Array.isArray(movies.movies)) throw new Error("Movie library route did not return a movie list");
+
+	const preflight = await fetch("http://127.0.0.1:4664/api/theme/list", {
+		method: "OPTIONS",
+		headers: {
+			"Origin": "http://localhost",
+			"Access-Control-Request-Method": "POST",
+			"Access-Control-Request-Headers": "content-type"
+		}
+	});
+	if (preflight.status !== 204) throw new Error("Local API preflight did not return 204");
+	if (preflight.headers.get("access-control-allow-origin") !== "*") throw new Error("Local API preflight is missing CORS allow-origin");
+	if (preflight.headers.get("access-control-allow-private-network") !== "true") throw new Error("Local API preflight is missing private-network permission");
 
 	const swf = await waitFor("http://127.0.0.1:4664/animation/414827163ad4eb60/go_full.swf");
 	if (Number(swf.headers.get("content-length") || 0) < 1000) {
 		const bytes = await swf.arrayBuffer();
 		if (bytes.byteLength < 1000) throw new Error("Studio SWF is missing or incomplete");
 	}
-
-	console.log("Mobile backend smoke test passed: API, themes, movie library, and local studio SWF.");
+	console.log("Mobile backend smoke test passed: shared-origin API proxy, CORS preflight, themes, movie library, and local studio SWF.");
 } catch (error) {
 	console.error("Mobile backend smoke test failed:", error);
 	console.error(output);
