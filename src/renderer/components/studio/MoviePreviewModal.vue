@@ -67,6 +67,7 @@ function displayPlayer(movieXml:string, startFrame:number) {
 }
 
 function exitButton_click() {
+	stopDirectExport();
 	showObject.value = false;
 	emit("userClose");
 }
@@ -96,7 +97,7 @@ function startDirectExport() {
 			link.href = url;
 			link.download = "wrapper-animation.webm";
 			link.click();
-			URL.revokeObjectURL(url);
+			setTimeout(() => URL.revokeObjectURL(url), 30000);
 			stream.getTracks().forEach(track => track.stop());
 			recordingChunks = [];
 			isRecording.value = false;
@@ -161,7 +162,7 @@ defineExpose({ displayPlayer });
 			</object>
 	
 			<template #foot>
-				<Button v-if="!isRecording" @click="startDirectExport">Export WebM</Button>
+				<Button v-if="!isRecording" @click="startDirectExport">Export WebM (silent)</Button>
 				<Button v-else primary @click="stopDirectExport">Stop &amp; save video</Button>
 				<Button @click="exitButton_click">Exit preview</Button>
 				<Button primary @click="saveButton_click">Save</Button>
