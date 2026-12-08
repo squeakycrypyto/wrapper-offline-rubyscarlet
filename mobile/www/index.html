@@ -18,7 +18,7 @@
 			if (!window.nodejs) { detail.textContent = "Android Node runtime did not load. Check that the Node.js Mobile plugin is installed."; return; }
 			nodejs.channel.on("message", function (message) {
 				if (message && message.type === "READY") {
-					window.location.replace("app/index.html");
+					window.location.replace(new URL("/app/index.html", window.location.origin).href);
 				} else if (message && message.type === "ERROR") {
 					detail.textContent = "The local Wrapper services could not start:\n" + message.message;
 				}
