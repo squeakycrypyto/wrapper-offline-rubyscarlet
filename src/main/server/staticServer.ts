@@ -94,9 +94,16 @@ export default async function staticServer(
 	req: IncomingMessage,
 	res: ServerResponse
 ) {
-	res.setHeader("access-control-allow-headers", "*");
-	res.setHeader("access-control-allow-origin", "*");
-	res.setHeader("cache-control", "no-store");
+	res.setHeader("Access-Control-Allow-Origin", "*");
+	res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
+	res.setHeader("Access-Control-Allow-Headers", "*");
+	res.setHeader("Access-Control-Allow-Private-Network", "true");
+	res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+	res.setHeader("Cache-Control", "no-store");
+	if (req.method === "OPTIONS") {
+		res.writeHead(204).end();
+		return;
+	}
 	const urlExists = typeof req.url == "string";
 	const themeXmlMatch = urlExists ? (req.url as string).match(THEME_XML_PATTERN) : false;
 	if (themeXmlMatch) {
