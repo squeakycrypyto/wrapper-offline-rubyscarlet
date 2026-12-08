@@ -1,0 +1,61 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download Ruffle web runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets/ruffle
+          API="https://api.github.com/repos/ruffle-rs/ruffle/releases?per_page=10"
+          URL="$(curl -fsSL "$API" | jq -r '[.[] | .assets[]? | select(.name | test("web-selfhosted.*\\.zip$")) | .browser_download_url][0] // empty')"
+          if [ -z "$URL" ]; then
+            echo "Could not find a Ruffle web-selfhosted ZIP in recent releases."
+            exit 1
+          fi
+          curl -fL "$URL" -o /tmp/ruffle-web.zip
+          mkdir -p /tmp/ruffle-web
+          unzip -q /tmp/ruffle-web.zip -d /tmp/ruffle-web
+          JS="$(find /tmp/ruffle-web -type f -name ruffle.js -print -quit)"
+          if [ -z "$JS" ]; then
+            echo "Ruffle archive did not contain ruffle.js."
+            exit 1
+          fi
+          cp "$(dirname "$JS")"/* android/app/src/main/assets/ruffle/
+
+      - name: Build debug APK
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrapper-offline-ruby-scarlet-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
