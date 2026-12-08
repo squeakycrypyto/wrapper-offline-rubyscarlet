@@ -1,54 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8"/>
-		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
-		<meta name="theme-color" content="#17131f"/>
-		<script>
-			window.RufflePlayer = window.RufflePlayer || {};
-			window.RufflePlayer.config = {
-				polyfills: true,
-				autoplay: "on",
-				unmuteOverlay: "hidden",
-				letterbox: "on",
-				warnOnUnsupportedContent: false
-			};
-		</script>
-		<script src="./ruffle/ruffle.js"></script>
-		<script src="cordova.js"></script>
-		<script type="module">
-			const startRenderer = () => import("./src/renderer/app.ts");
-			if (window.cordova) {
-				document.addEventListener("deviceready", () => {
-					const detail = document.getElementById("mobile-boot-detail");
-					if (!window.nodejs) {
-						if (detail) detail.textContent = "Android Node runtime did not initialize.";
-						return;
-					}
-					nodejs.channel.on("message", (message) => {
-						if (message && message.type === "READY") {
-							const boot = document.getElementById("mobile-boot");
-							if (boot) boot.remove();
-							startRenderer();
-						} else if (message && message.type === "ERROR") {
-							if (detail) detail.textContent = "Could not start Wrapper services: " + message.message;
-						}
-					});
-					nodejs.start("main.js", (error) => {
-						if (error && detail) detail.textContent = "Could not start the local backend: " + error;
-					});
-				}, false);
-			} else {
-				startRenderer();
-			}
-		</script>
-		<style>
-			#mobile-boot{position:fixed;inset:0;z-index:99999;background:#17131f;color:#f5eff8;display:grid;place-content:center;text-align:center;font:16px Arial,sans-serif}
-			#mobile-boot p{color:#c9b9d2;font-size:13px}
-		</style>
-	</head>
-	<body>
-		<div id="mobile-boot"><main><h2>Wrapper Offline</h2><p id="mobile-boot-detail">Starting the offline editor and local services…</p></main></div>
-		<div id="app"></div>
-	</body>
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+	<meta name="theme-color" content="#17131f"/>
+	<script>
+		window.RufflePlayer = window.RufflePlayer || {};
+		window.RufflePlayer.config = {
+			polyfills: true,
+			autoplay: "on",
+			unmuteOverlay: "hidden",
+			letterbox: "on",
+			warnOnUnsupportedContent: false
+		};
+	</script>
+	<script src="./ruffle/ruffle.js"></script>
+	<script type="module" src="./src/renderer/app.ts"></script>
+</head>
+<body>
+	<div id="app"></div>
+</body>
 </html>
