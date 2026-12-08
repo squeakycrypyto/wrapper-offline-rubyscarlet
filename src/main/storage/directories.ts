@@ -14,20 +14,17 @@ class DirUtil {
 			this.saved,
 		];
 		for (const p of requiredPaths) {
-			if (!existsSync(p)) {
-				mkdirSync(p);
-			}
+			if (!existsSync(p)) mkdirSync(p, { recursive: true });
 		}
 	}
 
 	static get instance() {
-		if (!DirUtil._instance) {
-			DirUtil._instance = new DirUtil();
-		}
+		if (!DirUtil._instance) DirUtil._instance = new DirUtil();
 		return DirUtil._instance;
 	}
 
 	get userData() {
+		if (process.env.WRAPPER_MOBILE_DATA) return process.env.WRAPPER_MOBILE_DATA;
 		if (process.versions.hasOwnProperty("electron")) {
 			const { app } = require("electron");
 			return app.getPath("userData");
@@ -36,32 +33,15 @@ class DirUtil {
 	}
 
 	get static() {
-		return join(__dirname, "../resources/static");
+		return process.env.WRAPPER_MOBILE_STATIC || join(__dirname, "../resources/static");
 	}
 
-	get asset() {
-		return join(this.userData, process.env.ASSET_FOLDER);
-	}
-
-	get cache() {
-		return join(this.userData, process.env.CACHE_FOLDER);
-	}
-
-	get export() {
-		return join(this.userData, process.env.EXPORT_FOLDER);
-	}
-
-	get log() {
-		return join(this.userData, process.env.LOG_FOLDER);
-	}
-
-	get saved() {
-		return join(this.userData, process.env.SAVED_FOLDER);
-	}
-
-	get store() {
-		return join(this.static, process.env.STORE_URL);
-	}
+	get asset() { return join(this.userData, process.env.ASSET_FOLDER); }
+	get cache() { return join(this.userData, process.env.CACHE_FOLDER); }
+	get export() { return join(this.userData, process.env.EXPORT_FOLDER); }
+	get log() { return join(this.userData, process.env.LOG_FOLDER); }
+	get saved() { return join(this.userData, process.env.SAVED_FOLDER); }
+	get store() { return join(this.static, process.env.STORE_URL); }
 }
 
 export default DirUtil.instance;
