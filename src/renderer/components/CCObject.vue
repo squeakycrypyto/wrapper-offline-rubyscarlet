@@ -1,5 +1,5 @@
 <style>
-#cc_object[src*="cc.swf"] {
+#cc_object[data*="cc.swf"] {
 	display: block;
 	margin: auto;
 	width: 100%;
@@ -159,7 +159,7 @@ function getXml(): string {
 /**
  * shows the character creator
  */
-function displayCreator() {
+function displayBrowser(themeId:string) {\n\tparams.flashvars.themeId = themeId;\n\tdisplayCreator();\n}\n\nfunction displayCreator() {
 	emit("ccEnter");
 	swfUrl = swfUrlBase + "/cc.swf";
 	params.movie = swfUrl;
