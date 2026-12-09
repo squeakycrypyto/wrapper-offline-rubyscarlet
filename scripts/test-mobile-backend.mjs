@@ -69,12 +69,16 @@ try {
 	if (preflight.headers.get("access-control-allow-origin") !== "*") throw new Error("Local API preflight is missing CORS allow-origin");
 	if (preflight.headers.get("access-control-allow-private-network") !== "true") throw new Error("Local API preflight is missing private-network permission");
 
+	const font = await waitFor("http://127.0.0.1:4664/static/ad44370a650793d9/go/font/FontFileNotoSans.swf");
+	const fontBytes = await font.arrayBuffer();
+	if (fontBytes.byteLength < 1000) throw new Error("Bundled Noto Sans Flash font source is missing or incomplete");
+
 	const swf = await waitFor("http://127.0.0.1:4664/animation/414827163ad4eb60/go_full.swf");
 	if (Number(swf.headers.get("content-length") || 0) < 1000) {
 		const bytes = await swf.arrayBuffer();
 		if (bytes.byteLength < 1000) throw new Error("Studio SWF is missing or incomplete");
 	}
-	console.log("Mobile backend smoke test passed: shared-origin API proxy, CORS preflight, themes, movie library, and local studio SWF.");
+	console.log("Mobile backend smoke test passed: shared-origin API proxy, CORS preflight, themes, movie library, local studio SWF, and Noto Sans font source.");
 } catch (error) {
 	console.error("Mobile backend smoke test failed:", error);
 	console.error(output);
