@@ -14,7 +14,21 @@
 			letterbox: "on",
 			allowScriptAccess: true,
 			warnOnUnsupportedContent: false,
-			logLevel: "error"
+			logLevel: "error",
+			// Reduce multisample work on mobile GPUs without forcing a
+			// lower movie frame rate or changing the editor's timing.
+			quality: "low",
+			// Wrapper's bundled Noto Sans SWF supplies a predictable device
+			// font when old Flash content requests a system sans-serif font.
+			fontSources: [
+				"http://127.0.0.1:4664/static/ad44370a650793d9/go/font/FontFileNotoSans.swf"
+			],
+			defaultFonts: {
+				sans: ["Noto Sans", "Arial"],
+				serif: ["Noto Serif", "Times New Roman"],
+				typewriter: ["Noto Sans Mono", "Courier New"]
+			},
+			splashScreen: false
 		};
 	</script>
 	<script src="./ruffle/ruffle.js"></script>
