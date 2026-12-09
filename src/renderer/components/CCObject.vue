@@ -4,6 +4,8 @@
 	margin: auto;
 	width: 100%;
 	max-width: calc(182px * 7);
+	min-height: 0;
+	flex: 1 1 auto;
 	height: calc(100% - 52px);
 }
 .cc_hotbar {
@@ -26,6 +28,7 @@ html.dark .cc_hotbar {
 
 .cc_container {
 	height: 100%;
+	width: 100%;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
@@ -126,19 +129,22 @@ html.dark .cc_hotbar {
 }
 
 @media (max-width: 520px) {
-	.cc_hotbar {
-		justify-content: space-between;
+	.cc_hotbar { justify-content: space-between; padding: 4px 6px; gap: 4px; }
+	.cc_hotbar>div:first-of-type { flex: 0 0 auto; }
+	.cc_hotbar>div:nth-of-type(2) { flex: 1; justify-content: center; }
+	.cc_hotbar>div:last-of-type { flex: 1; justify-content: flex-end; }
+	.cc_hotbar .nav_btn, .cc_hotbar .import_btn {
+		min-width: 40px; min-height: 44px; padding: 0 8px; font-size: 16px;
 	}
-	.cc_hotbar>div:first-of-type {
-		flex: 0 0 auto;
-	}
-	.cc_hotbar>div:nth-of-type(2) {
-		flex: 1;
-		justify-content: center;
-	}
-	.cc_hotbar>div:last-of-type {
-		flex: 1;
-	}
+}
+@media (max-width: 900px) {
+	#cc_object[data*="cc.swf"] { width: 100%; max-width: none; flex: 1 1 auto; min-height: 0; height: auto; }
+	.cc_container { width: 100%; min-width: 0; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+	.cc_hotbar { min-height: 48px; height: 48px; }
+	#cc_object[data*="cc.swf"] { height: calc(100% - 48px); }
+	.cc_hotbar .nav_btn, .cc_hotbar .import_btn { min-height: 40px; }
 }
 </style>
 
