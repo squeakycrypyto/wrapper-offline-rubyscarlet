@@ -6,6 +6,7 @@
 	--popup-gradient-bg: radial-gradient(hsl(240deg 16% 22%), hsl(240deg 16% 8%));
 	--slide-anim: cubic-bezier(0, 1.15, 0.7, 1);
 	--button-anim: cubic-bezier(0.2, 0.95, 0.25, 1);
+	--mobile-hit-size: 46px;
 }
 
 /**
@@ -17,15 +18,20 @@ html, body {
 	overflow: hidden;
 	width: 100%;
 	height: 100%;
+	margin: 0;
+	padding: 0;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
 }
 body.col_resize {
 	cursor: col-resize !important;
 }
 
 #app {
-	display: flex; 
+	display: flex;
 	flex-direction: row;
 	height: 100%;
+	min-height: 0;
 }
 
 a {
@@ -34,6 +40,17 @@ a {
 }
 a:hover {
 	text-decoration: initial;
+}
+
+button, input, select, textarea {
+	font: inherit;
+}
+button, [role="button"], .nav_btn, .theme, .bs {
+	touch-action: manipulation;
+}
+button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
+	outline: 2px solid #5589d8;
+	outline-offset: 2px;
 }
 
 .tooltip {
@@ -79,6 +96,59 @@ html.dark {
 html.dark, html.dark>body {
 	background: #000;
 	color: hsl(0deg 0% 82%);
+}
+
+@media (pointer: coarse) {
+	header .nav_btn,
+	.cc_hotbar .nav_btn {
+		min-width: var(--mobile-hit-size);
+		min-height: var(--mobile-hit-size);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 8px 12px;
+		margin: 0 3px;
+		font-size: 18px;
+	}
+	header {
+		height: 58px;
+		padding: 6px 8px;
+	}
+	.btn {
+		min-height: var(--mobile-hit-size);
+		padding: 10px 16px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.tooltip {
+		display: none;
+	}
+}
+
+@media (max-width: 800px) {
+	.popup_container.theme_sel_popup .popup {
+		width: calc(100vw - 24px);
+		min-width: 0;
+		max-width: none;
+		max-height: calc(100dvh - 24px);
+	}
+	.popup .popup_head {
+		min-height: 52px;
+		height: auto;
+		padding: 8px 12px;
+	}
+	.popup .contents {
+		padding: 12px;
+		overscroll-behavior: contain;
+	}
+	.popup .popup_foot {
+		padding: 6px 10px;
+	}
+	.popup .close_btn {
+		top: 8px;
+		right: 12px;
+	}
 }
 
 @keyframes tooltip_fade {
