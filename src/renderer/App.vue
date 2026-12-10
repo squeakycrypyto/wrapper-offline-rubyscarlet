@@ -45,6 +45,29 @@ a:hover {
 button, input, select, textarea {
 	font: inherit;
 }
+
+/* Keep UI labels aligned consistently in desktop and Android WebView layouts. */
+button, .btn, .nav_btn, [role="button"] {
+	box-sizing: border-box;
+	line-height: 1.2;
+	text-align: center;
+}
+button, .btn, .nav_btn {
+	align-items: center;
+	justify-content: center;
+}
+.nav_btn {
+	display: inline-flex;
+	vertical-align: middle;
+}
+.app_sidebar .link > a,
+.app_sidebar .link > button {
+	align-items: center;
+	line-height: 1.2;
+}
+.app_sidebar .link_text {
+	line-height: 1.2;
+}
 button, [role="button"], .nav_btn, .theme, .bs {
 	touch-action: manipulation;
 }
